@@ -1,0 +1,17 @@
+old,expected,label,priority
+/,/,Home,high
+/shop/tents/,/gear/tents,Tents category,high
+/shop/tents/alpine-2p.html,/gear/tents/alpine-2p,Alpine 2P tent,high
+/shop/tents/alpine-3p.html,gone,Alpine 3P (discontinued),low
+/shop/packs/summit-30.html,/gear/packs/summit-30,Summit 30 pack,high
+/shop/stoves/ember.html,/gear/stoves/ember,Ember stove,normal
+/shop/sleeping/down-quilt.html,/gear/sleeping/down-quilt,Down quilt,normal
+/blog/2019/packing-list/,/journal/packing-list,Packing list post,high
+/blog/2021/trail-mix/,/journal/trail-mix,Trail mix post,normal
+/stories/basecamp.html,/journal/basecamp,Basecamp story,normal
+/about-us.html,/company/about,About page,normal
+/contact.html,/company/contact,Contact page,normal
+/press.html,/company/press,Press page,low
+/faq.html,/help,FAQ,normal
+/size-guide.html,/help/size-guide,Size guide,high
+/sale.html,/offers,Winter sale,high
