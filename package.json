@@ -67,12 +67,14 @@
     "demo:dev": "astro dev --root demo",
     "demo:build": "astro build --root demo",
     "demo:preview": "astro preview --root demo",
+    "e2e": "playwright test",
     "prepublishOnly": "npm run typecheck && npm test && npm run build && npm run smoke"
   },
   "dependencies": {
     "cheerio": "^1.2.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "astro": "^7.4.14",
     "tsup": "^9.0.0",
