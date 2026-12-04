@@ -1,0 +1,410 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Lab from '../components/Lab.astro';
+import { ISSUE_TYPES, displayUrl } from '../../../src/index';
+import { manifest, scenarios } from '../lib/data';
+import { highlightTerminal } from '../lib/terminal';
+
+const initial = scenarios.initial.report;
+const example = (code: string) => initial.results.find((r) => r.issues.some((i) => i.code === code));
+const icons: Record<string, string> = {
+  'redirect-loop': '↺', 'too-many-hops': '∞', 'broken-redirect': '⤳', 'missing-redirect': '∅', 'wrong-target': '⇢',
+  'canonical-mismatch': '⚑', noindex: '⊘', 'unexpected-status': '?', 'network-error': '⚡', 'redirect-chain': '⋯',
+  'temporary-redirect': '⧗', 'missing-canonical': '○', 'broken-link': '⛓',
+};
+const extraExamples: Record<string, string> = {
+  'too-many-hops': 'A rule that keeps appending a segment never repeats a URL, so the lab stops at --max-hops.',
+  'unexpected-status': 'An URL marked gone in the inventory that still answers 200.',
+  'network-error': 'DNS, TLS or timeout failures when checking a live origin.',
+};
+const terminal = highlightTerminal(scenarios.initial.text);
+const repairedTerminal = highlightTerminal(scenarios.repaired.text);
+const show = (u: string) => displayUrl(u, manifest.origin);
+---
+
+<Base
+  title="SEO Migration Lab · rehearse a relaunch without losing entry paths"
+  description="Follow every old URL through your redirect rules and catch chains, loops, broken redirects, wrong targets, canonical mismatches and noindex leftovers before launch."
+>
+  <main>
+    <Hero />
+    <Lab />
+
+    <section id="checks" class="section">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow" style="--line-color: var(--red)">What it checks</span>
+          <h2>Thirteen ways an old URL can get lost.</h2>
+          <p>
+            Each old URL becomes a trace of observed requests. Errors fail the run (exit code 1); warnings are
+            worth fixing but don’t block a deploy unless you pass <code>--strict</code>.
+          </p>
+        </div>
+        <div class="checks">
+          {
+            ISSUE_TYPES.map((t) => {
+              const ex = example(t.code);
+              return (
+                <article class={`check ${t.severity}`}>
+                  <div class="check-top">
+                    <span class="ico" aria-hidden="true">{icons[t.code]}</span>
+                    <span class={`pill ${t.severity === 'error' ? 'fail' : 'warn'}`}>{t.severity}</span>
+                  </div>
+                  <h3>{t.title}</h3>
+                  <code class="code-id">{t.code}</code>
+                  <p>{t.fix}</p>
+                  {ex ? (
+                    <p class="ex">
+                      In the fixture: <code>{show(ex.url)}</code>
+                    </p>
+                  ) : (
+                    <p class="ex">{extraExamples[t.code]}</p>
+                  )}
+                </article>
+              );
+            })
+          }
+        </div>
+      </div>
+    </section>
+
+    <section id="cli" class="section cli">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow" style="--line-color: var(--green)">Command line</span>
+          <h2>One command in CI, before the DNS switch.</h2>
+          <p>
+            Rehearse against an in-memory fixture, a local server, or your real staging origin. The output below is
+            the real report for the seeded fixture, rendered when this page was built.
+          </p>
+        </div>
+        <div class="cli-grid">
+          <div class="term card">
+            <div class="term-bar"><i></i><i></i><i></i><span>seo-migration-lab check --fixture fixtures/acme-outdoors --check-links</span></div>
+            <pre set:html={terminal} />
+          </div>
+          <div class="cli-side">
+            <div class="cmds">
+              <h3>Commands</h3>
+              <dl>
+                <dt><code>check --fixture ./fixtures/acme-outdoors -s repaired</code></dt>
+                <dd>Rehearse a fixture scenario entirely in memory.</dd>
+                <dt><code>check -i migration.csv --base https://staging.example.com -a https://www.example.com</code></dt>
+                <dd>Check a live origin over HTTP; links to the old production domain count as the base.</dd>
+                <dt><code>serve --fixture ./fixtures/acme-outdoors</code></dt>
+                <dd>Serve a fixture with its redirect rules on a real port for crawlers or Playwright.</dd>
+                <dt><code>inventory ./old-site</code></dt>
+                <dd>Turn an old static site tree into a starter <code>migration.csv</code>.</dd>
+                <dt><code>--format json|markdown|html -o report.html</code></dt>
+                <dd>Reports for machines, pull request comments and humans.</dd>
+              </dl>
+            </div>
+            <div class="exits card">
+              <h3>Exit codes</h3>
+              <table>
+                <tbody>
+                  <tr><td><b class="e0">0</b></td><td>Every old URL reaches its destination. Warnings allowed unless <code>--strict</code>.</td></tr>
+                  <tr><td><b class="e1">1</b></td><td>At least one URL failed (or warned, with <code>--strict</code>).</td></tr>
+                  <tr><td><b class="e2">2</b></td><td>Usage or input error: bad flag, unreadable inventory, invalid rules.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <details class="term-more">
+          <summary>And after the fixes (<code>--scenario repaired</code>)</summary>
+          <div class="term card"><pre set:html={repairedTerminal} /></div>
+        </details>
+      </div>
+    </section>
+
+    <section class="section library">
+      <div class="wrap lib-grid">
+        <div class="section-head">
+          <span class="eyebrow" style="--line-color: var(--violet)">Library</span>
+          <h2>Same engine, in Node or the browser.</h2>
+          <p>
+            The lab above runs the published package in your browser. Plug in any transport: the in-memory fixture,
+            <code>fetch</code> with manual redirects, or your own.
+          </p>
+          <a class="btn ghost" href="https://github.com/afshinhaghighat/seo-migration-lab#library-api">API reference</a>
+        </div>
+        <pre class="code card"><code><span class="k">import</span> {'{'} runMigrationCheck, parseInventory, formatMarkdownReport {'}'} <span class="k">from</span> <span class="s">'@afshinhaghighat/seo-migration-lab'</span>;
+
+<span class="k">const</span> report = <span class="k">await</span> runMigrationCheck(
+  parseInventory(<span class="k">await</span> readFile(<span class="s">'migration.csv'</span>, <span class="s">'utf8'</span>)),
+  {'{'}
+    base: <span class="s">'https://staging.example.com'</span>,
+    aliases: [<span class="s">'https://www.example.com'</span>],
+    checkLinks: <span class="k">true</span>,
+  {'}'},
+);
+
+<span class="c">// report.results[i].hops, .issues, .cycle; report.graph</span>
+console.log(formatMarkdownReport(report));
+process.exitCode = report.summary.fail ? <span class="n">1</span> : <span class="n">0</span>;</code></pre>
+      </div>
+    </section>
+
+    <section class="section teaser">
+      <div class="wrap">
+        <a class="teaser-card card" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/case-study/`}>
+          <span class="eyebrow" style="--line-color: var(--amber)">Case study</span>
+          <h2>From {scenarios.initial.report.summary.fail} lost entry paths to zero.</h2>
+          <p>The constraints, the changes, and the evidence for the Acme Outdoors relaunch. →</p>
+        </a>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .checks {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 14px;
+  }
+  .check {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s;
+  }
+  .check:hover {
+    transform: translateY(-3px);
+  }
+  .check-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .ico {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--red-soft);
+    color: var(--red);
+    font: 800 20px var(--display);
+  }
+  .warning .ico {
+    background: var(--amber-soft);
+    color: color-mix(in srgb, var(--amber) 70%, var(--ink));
+  }
+  .check h3 {
+    font-size: 19px;
+    margin-top: 14px;
+  }
+  .code-id {
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+  .check p {
+    color: var(--ink-2);
+    font-size: 14.5px;
+    margin: 10px 0 0;
+  }
+  .check .ex {
+    font-size: 13px;
+    color: var(--muted);
+    border-top: 1px dashed var(--line);
+    padding-top: 10px;
+  }
+  .cli {
+    background: var(--ink);
+    color: var(--paper);
+    --ink-2: #c3c9d6;
+  }
+  :global(:root[data-theme='dark']) .cli,
+  .cli {
+    background: #121826;
+    color: #eef1f6;
+  }
+  .cli .section-head p,
+  .cli .eyebrow {
+    color: #b8c0d0;
+  }
+  .cli-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  .term {
+    background: #0b0f17;
+    border-color: #273046;
+    overflow: hidden;
+  }
+  .term-bar {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    padding: 10px 14px;
+    border-bottom: 1px solid #273046;
+    color: #8892a6;
+    font: 12px var(--mono);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .term-bar i {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #ff5f57;
+    flex: none;
+  }
+  .term-bar i:nth-child(2) {
+    background: #febc2e;
+  }
+  .term-bar i:nth-child(3) {
+    background: #28c840;
+    margin-right: 8px;
+  }
+  .term pre {
+    margin: 0;
+    padding: 16px;
+    max-height: 620px;
+    overflow: auto;
+    color: #dfe4ee;
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  .term :global(.t-red) {
+    color: #ff6b55;
+  }
+  .term :global(.t-amber) {
+    color: #ffbf3c;
+  }
+  .term :global(.t-green) {
+    color: #35c88a;
+  }
+  .term :global(.t-dim) {
+    color: #7d879c;
+  }
+  .term :global(.t-b) {
+    font-weight: 700;
+  }
+  .cmds h3,
+  .exits h3 {
+    font-size: 18px;
+    margin-bottom: 12px;
+  }
+  .cmds dl {
+    margin: 0;
+  }
+  .cmds dt {
+    margin-top: 14px;
+  }
+  .cmds dt code {
+    color: #9ec0ff;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+  }
+  .cmds dd {
+    margin: 4px 0 0;
+    color: #b8c0d0;
+    font-size: 14.5px;
+  }
+  .exits {
+    margin-top: 24px;
+    padding: 18px;
+    background: #1a2232;
+    border-color: #273046;
+  }
+  .exits table {
+    border-collapse: collapse;
+    font-size: 14.5px;
+    color: #c9d0dc;
+  }
+  .exits td {
+    padding: 8px 10px 8px 0;
+    vertical-align: top;
+  }
+  .exits b {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    font: 800 15px var(--display);
+    color: #fff;
+  }
+  .e0 {
+    background: #12925d;
+  }
+  .e1 {
+    background: #e2412d;
+  }
+  .e2 {
+    background: #7a4fd6;
+  }
+  .term-more {
+    margin-top: 20px;
+  }
+  .term-more summary {
+    cursor: pointer;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .lib-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 40px;
+    align-items: center;
+  }
+  .code {
+    margin: 0;
+    padding: 20px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .code .k {
+    color: var(--violet);
+    font-weight: 600;
+  }
+  .code .s {
+    color: var(--green);
+  }
+  .code .c {
+    color: var(--muted);
+  }
+  .code .n {
+    color: var(--red);
+  }
+  .teaser {
+    padding-top: 0;
+  }
+  .teaser-card {
+    display: block;
+    padding: 40px;
+    text-decoration: none;
+    color: var(--ink);
+    background:
+      linear-gradient(120deg, color-mix(in srgb, var(--amber) 16%, var(--card)), var(--card) 60%);
+    transition: transform 0.2s;
+  }
+  .teaser-card:hover {
+    transform: translateY(-3px);
+  }
+  .teaser-card h2 {
+    font-size: clamp(28px, 4vw, 42px);
+    margin: 12px 0 8px;
+  }
+  .teaser-card p {
+    color: var(--ink-2);
+    margin: 0;
+    font-size: 18px;
+  }
+  @media (max-width: 900px) {
+    .cli-grid,
+    .lib-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

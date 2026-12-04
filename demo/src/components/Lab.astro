@@ -1,0 +1,687 @@
+---
+import { basePages, inventoryCsv, manifest, scenarios } from '../lib/data';
+
+const labData = {
+  origin: manifest.origin,
+  basePages,
+  inventoryCsv,
+  scenarios: Object.fromEntries(
+    Object.values(scenarios).map((s) => [s.name, { redirects: s.redirects, overlay: s.overlay, description: s.description }]),
+  ),
+};
+---
+
+<section id="lab" class="section lab">
+  <div class="wrap">
+    <div class="section-head">
+      <span class="eyebrow" style="--line-color: var(--blue)">The lab · live in your browser</span>
+      <h2>Rehearse the Acme Outdoors relaunch.</h2>
+      <p>
+        A seeded outdoor-gear shop is moving from <code>/shop/*.html</code> and a WordPress blog to a new
+        <code>/gear</code> and <code>/journal</code> structure. Edit the redirect map, flip to the repaired scenario,
+        and watch the real engine re-check all 16 entry paths as you type.
+      </p>
+    </div>
+
+    <div class="lab-grid">
+      <aside class="card controls" aria-label="Rehearsal inputs">
+        <div class="seg" role="group" aria-label="Scenario">
+          <button type="button" data-scenario="initial" aria-pressed="true">Launch day</button>
+          <button type="button" data-scenario="repaired" aria-pressed="false">Repaired</button>
+        </div>
+        <p id="scenario-desc" class="desc"></p>
+
+        <div class="field-head">
+          <label for="rules"><code>_redirects</code></label>
+          <span id="edited" class="pill warn" hidden>Edited</span>
+          <button id="reset" type="button" class="link">Reset</button>
+        </div>
+        <textarea id="rules" spellcheck="false" rows="14" aria-describedby="rules-help"></textarea>
+        <p id="rules-help" class="help">
+          <code>from  to  status</code>. <code>:name</code> matches a segment, <code>*</code> the rest (<code>:splat</code>).
+        </p>
+        <div class="tries">
+          <span>Try it:</span>
+          <button type="button" data-fix="/size-guide.html  /help/size-guide  301">Add the missing size guide rule</button>
+          <button type="button" data-fix="/shop/packs/summit-30.html  /gear/packs/summit-30  301" data-prepend>Fix the Summit 30 typo</button>
+          <button type="button" data-fix="/  /index.html  301&#10;/index.html  /  301">Break the homepage with a loop</button>
+        </div>
+
+        <details class="inv">
+          <summary>Inventory <code>migration.csv</code> · old, expected, label, priority</summary>
+          <textarea id="inventory" spellcheck="false" rows="12" aria-label="Migration inventory CSV"></textarea>
+        </details>
+
+        <div class="opts">
+          <label>Chain after
+            <select id="opt-chain">
+              <option value="0">0 redirects</option>
+              <option value="1" selected>1 redirect</option>
+              <option value="2">2 redirects</option>
+              <option value="3">3 redirects</option>
+            </select>
+          </label>
+          <label>Trailing slash
+            <select id="opt-slash">
+              <option value="ignore" selected>ignore</option>
+              <option value="strict">strict</option>
+            </select>
+          </label>
+          <label class="switch"><input id="opt-links" type="checkbox" checked /> <span>Check links on destination pages</span></label>
+        </div>
+        <button id="run" type="button" class="btn run">Re-run rehearsal</button>
+        <p id="lab-error" class="err-box" role="alert" hidden></p>
+      </aside>
+
+      <div class="results">
+        <div class="tiles" aria-live="polite">
+          <div class="tile"><span>Old URLs</span><b id="t-total">0</b></div>
+          <div class="tile fail"><span>Failing</span><b id="t-fail">0</b></div>
+          <div class="tile warn"><span>Warnings</span><b id="t-warn">0</b></div>
+          <div class="tile pass"><span>Passing</span><b id="t-pass">0</b></div>
+        </div>
+        <p id="verdict" class="verdict"></p>
+
+        <div class="tabs" role="tablist">
+          <button role="tab" data-tab="routes" aria-selected="true">Routes</button>
+          <button role="tab" data-tab="map" aria-selected="false">Request graph</button>
+          <button role="tab" data-tab="report" aria-selected="false">Report</button>
+        </div>
+
+        <div data-panel="routes">
+          <div id="chips" class="chips" aria-label="Filter by failure type"></div>
+          <div id="routes" class="routes"></div>
+        </div>
+
+        <div data-panel="map" hidden>
+          <div class="card map-card">
+            <div class="legend">
+              <span><i style="background:var(--blue)"></i>301/308</span><span><i style="background:var(--amber)"></i>302/307</span><span><i style="background:var(--red)"></i>loop / 4xx</span><span><i style="background:var(--green)"></i>200 destination</span>
+            </div>
+            <div id="map" class="map-scroll"></div>
+            <p id="cycles" class="cycles"></p>
+          </div>
+        </div>
+
+        <div data-panel="report" hidden>
+          <div class="card report-card">
+            <div class="report-bar">
+              <div class="seg small" role="group" aria-label="Report format">
+                <button type="button" data-format="text" aria-pressed="true">Text</button>
+                <button type="button" data-format="markdown" aria-pressed="false">Markdown</button>
+                <button type="button" data-format="json" aria-pressed="false">JSON</button>
+                <button type="button" data-format="html" aria-pressed="false">HTML</button>
+              </div>
+              <div class="report-actions">
+                <button id="copy" type="button" class="btn ghost sm">Copy</button>
+                <button id="download" type="button" class="btn sm">Download</button>
+              </div>
+            </div>
+            <pre id="report-out" class="report-out"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="application/json" id="lab-data" set:html={JSON.stringify(labData).replace(/</g, '\\u003c')} />
+</section>
+
+<script>
+  import '../scripts/lab';
+</script>
+
+<style is:global>
+  .lab {
+    background: var(--paper-2);
+    border-block: 1px solid var(--line);
+  }
+  .lab-grid {
+    display: grid;
+    grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .controls {
+    padding: 20px;
+    position: sticky;
+    top: 84px;
+  }
+  .seg {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    background: var(--paper-2);
+    border-radius: 999px;
+    padding: 4px;
+    gap: 4px;
+  }
+  .seg button {
+    border: 0;
+    background: transparent;
+    color: var(--ink-2);
+    border-radius: 999px;
+    min-height: 38px;
+    padding: 0 12px;
+    font: 700 14px/1 var(--display);
+    cursor: pointer;
+  }
+  .seg button[aria-pressed='true'] {
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: var(--shadow);
+  }
+  .seg.small button {
+    min-height: 32px;
+    font-size: 13px;
+  }
+  .desc {
+    color: var(--ink-2);
+    font-size: 14px;
+    margin: 12px 2px 16px;
+    min-height: 3em;
+  }
+  .field-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .field-head .link {
+    margin-left: auto;
+  }
+  .link {
+    border: 0;
+    background: none;
+    color: var(--blue);
+    font: 600 14px var(--sans);
+    cursor: pointer;
+    padding: 4px;
+  }
+  .lab textarea {
+    width: 100%;
+    resize: vertical;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    background: var(--paper);
+    color: var(--ink);
+    padding: 12px;
+    font: 12.5px/1.6 var(--mono);
+    white-space: pre;
+    overflow-x: auto;
+  }
+  .help {
+    font-size: 12.5px;
+    color: var(--muted);
+    margin: 6px 0 10px;
+  }
+  .tries {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .tries button {
+    border: 1.5px dashed var(--line);
+    background: transparent;
+    color: var(--ink-2);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font: 600 12.5px var(--sans);
+    cursor: pointer;
+  }
+  .tries button:hover {
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+  .inv summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+  .opts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 14px 0;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .opts label {
+    display: grid;
+    gap: 4px;
+    font-weight: 600;
+  }
+  .opts select {
+    border: 1.5px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 8px;
+    font: 14px var(--sans);
+  }
+  .opts .switch {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .opts .switch input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--blue);
+  }
+  .run {
+    width: 100%;
+  }
+  .err-box {
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--red-soft);
+    color: var(--red);
+    font-size: 14px;
+  }
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .tile {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .tile::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 5px;
+    background: var(--ink);
+  }
+  .tile.fail::after {
+    background: var(--red);
+  }
+  .tile.warn::after {
+    background: var(--amber);
+  }
+  .tile.pass::after {
+    background: var(--green);
+  }
+  .tile span {
+    font: 700 12px/1 var(--display);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+  .tile b {
+    display: block;
+    font: 800 38px/1.1 var(--display);
+    margin-top: 6px;
+  }
+  .tile.fail b {
+    color: var(--red);
+  }
+  .tile.warn b {
+    color: color-mix(in srgb, var(--amber) 80%, var(--ink));
+  }
+  .tile.pass b {
+    color: var(--green);
+  }
+  .verdict {
+    margin: 16px 2px;
+    font: 700 17px/1.4 var(--display);
+  }
+  .verdict.fail {
+    color: var(--red);
+  }
+  .verdict.pass {
+    color: var(--green);
+  }
+  .lab.running .results {
+    opacity: 0.7;
+  }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    border-bottom: 2px solid var(--line);
+    margin-bottom: 16px;
+    overflow-x: auto;
+  }
+  .tabs button {
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font: 700 15px/1 var(--display);
+    padding: 12px 14px;
+    margin-bottom: -2px;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .tabs button[aria-selected='true'] {
+    color: var(--ink);
+    border-color: var(--red);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .chip {
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    color: var(--ink-2);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font: 600 13px/1.3 var(--sans);
+    cursor: pointer;
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .chip::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ink-2);
+  }
+  .chip.error::before {
+    background: var(--red);
+  }
+  .chip.warning::before {
+    background: var(--amber);
+  }
+  .chip.pass::before {
+    background: var(--green);
+  }
+  .chip[aria-pressed='true'] {
+    border-color: var(--ink);
+    color: var(--ink);
+    background: var(--paper);
+  }
+  .routes {
+    display: grid;
+    gap: 10px;
+  }
+  .route {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-left: 6px solid var(--green);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    animation: rise 0.35s ease both;
+  }
+  .route.fail {
+    border-left-color: var(--red);
+  }
+  .route.warn {
+    border-left-color: var(--amber);
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  .route-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    width: 100%;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-align: left;
+    padding: 14px 16px 6px;
+    cursor: pointer;
+    font: inherit;
+  }
+  .route-head .old {
+    font-weight: 700;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .route-head .lbl {
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-left: auto;
+  }
+  .tag {
+    font: 600 12px/1.6 var(--sans);
+    padding: 0 8px;
+    border-radius: 6px;
+    background: var(--red-soft);
+    color: var(--red);
+  }
+  .tag.warning {
+    background: var(--amber-soft);
+    color: color-mix(in srgb, var(--amber) 70%, var(--ink));
+  }
+  .chev {
+    transition: transform 0.2s;
+    color: var(--muted);
+  }
+  .route-head[aria-expanded='true'] .chev {
+    transform: rotate(180deg);
+  }
+  .track {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    padding: 4px 16px 14px;
+    margin: 0;
+    row-gap: 6px;
+  }
+  .stop {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    animation: rise 0.3s ease both;
+    animation-delay: calc(var(--i) * 70ms);
+  }
+  .stop + .stop::before {
+    content: '';
+    width: 22px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--line);
+    margin: 0 6px 0 4px;
+  }
+  .stop .code {
+    display: inline-grid;
+    place-items: center;
+    min-width: 38px;
+    height: 24px;
+    padding: 0 6px;
+    border-radius: 12px;
+    color: #fff;
+    font: 800 11.5px var(--display);
+    background: var(--blue);
+  }
+  .stop.temp .code {
+    background: var(--amber);
+  }
+  .stop.bad .code {
+    background: var(--red);
+  }
+  .stop.ok .code {
+    background: var(--green);
+  }
+  .stop .u {
+    font-family: var(--mono);
+    color: var(--ink-2);
+    overflow-wrap: anywhere;
+  }
+  .route-body {
+    padding: 4px 16px 16px;
+    border-top: 1px dashed var(--line);
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 4px 12px;
+    font-size: 14px;
+    margin: 12px 0;
+  }
+  .facts dt {
+    color: var(--muted);
+  }
+  .facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+  .issues {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 8px;
+  }
+  .issues li {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--red-soft);
+    font-size: 14px;
+  }
+  .issues li.warning {
+    background: var(--amber-soft);
+  }
+  .issues .fix {
+    display: block;
+    color: var(--ink-2);
+    margin-top: 4px;
+    font-size: 13px;
+  }
+  .ok-note {
+    color: var(--green);
+    font-weight: 600;
+  }
+  .empty {
+    color: var(--muted);
+  }
+  .map-card,
+  .report-card {
+    padding: 16px;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: 13px;
+    color: var(--ink-2);
+    margin-bottom: 8px;
+  }
+  .legend i {
+    display: inline-block;
+    width: 18px;
+    height: 5px;
+    border-radius: 3px;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  .map-scroll {
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
+  .map-scroll svg {
+    display: block;
+  }
+  .map-scroll .edge {
+    fill: none;
+    stroke-width: 4;
+    stroke-linecap: round;
+    opacity: 0.85;
+  }
+  .map-scroll .edge.loop {
+    stroke-dasharray: 10 7;
+    animation: dash 1s linear infinite;
+  }
+  @keyframes dash {
+    to {
+      stroke-dashoffset: -34;
+    }
+  }
+  .map-scroll text {
+    font: 600 11.5px var(--mono);
+    fill: var(--ink-2);
+    paint-order: stroke;
+    stroke: var(--card);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+  .map-scroll text.st {
+    font: 800 11px var(--display);
+  }
+  .cycles {
+    font-size: 14px;
+    margin: 10px 0 0;
+    line-height: 2;
+  }
+  .report-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .report-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .btn.sm {
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+  .report-out {
+    margin: 0;
+    max-height: 560px;
+    overflow: auto;
+    background: #141a26;
+    color: #e6e9ef;
+    border-radius: 12px;
+    padding: 16px;
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  @media (max-width: 980px) {
+    .lab-grid {
+      grid-template-columns: 1fr;
+    }
+    .controls {
+      position: static;
+    }
+  }
+  @media (max-width: 560px) {
+    .tiles {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .tags {
+      margin-left: 0;
+    }
+    .facts {
+      grid-template-columns: 84px 1fr;
+    }
+  }
+</style>
