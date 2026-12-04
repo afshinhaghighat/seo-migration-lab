@@ -1,0 +1,20 @@
+# Acme Outdoors relaunch: repaired redirect map
+/shop/tents/                    /gear/tents                 301
+/shop/tents/alpine-2p.html      /gear/tents/alpine-2p       301
+/shop/tents/alpine-3p.html      /gear/tents                 410
+/shop/packs/summit-30.html      /gear/packs/summit-30       301
+/shop/stoves/ember.html         /gear/stoves/ember          301
+/shop/stoves/*                  /gear                       301
+/shop/sleeping/down-quilt.html  /gear/sleeping/down-quilt   301
+/blog/:year/:slug               /journal/:slug              301
+/stories/basecamp.html          /journal/basecamp           301
+/about-us.html                  /company/about              301
+/about-us                       /company/about              301
+/about                          /company/about              301
+/contact.html                   /company/contact            301
+/press.html                     /company/press              301
+/faq.html                       /help                       301
+/size-guide.html                /help/size-guide            301
+/sale.html                      /offers                     301
+/deals                          /offers                     301
+/offers/winter                  /offers                     301

@@ -1,0 +1,9 @@
+{
+  "name": "acme-outdoors",
+  "origin": "https://www.acme-outdoors.com",
+  "description": "An outdoor-gear shop moving from /shop/*.html and a WordPress blog to a new /gear and /journal structure.",
+  "scenarios": {
+    "initial": "Launch-day redirect map: a typo, a loop, a chain, a 302, a missing rule, plus page-level canonical and noindex bugs.",
+    "repaired": "The same relaunch after fixing every finding from the initial report."
+  }
+}
