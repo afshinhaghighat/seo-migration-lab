@@ -12,6 +12,7 @@ export {
   type RedirectRule,
   type RuleMatch,
 } from './redirects.js';
+export * from './report/index.js';
 export {
   createFetchTransport,
   createFixtureTransport,
