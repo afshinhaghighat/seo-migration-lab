@@ -1,0 +1,9 @@
+node_modules/
+dist/
+demo/dist/
+demo/.astro/
+test-results/
+playwright-report/
+reports/
+*.log
+.DS_Store

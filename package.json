@@ -1,0 +1,78 @@
+{
+  "name": "@afshinhaghighat/seo-migration-lab",
+  "version": "0.1.0",
+  "description": "Rehearse a site relaunch without losing entry paths. Follows every old URL through your redirect rules and reports chains, loops, broken redirects, wrong targets, canonical mismatches, noindex leftovers and broken links.",
+  "keywords": [
+    "seo",
+    "redirects",
+    "site-migration",
+    "relaunch",
+    "canonical",
+    "redirect-loop",
+    "redirect-chain",
+    "netlify-redirects",
+    "_redirects",
+    "broken-links",
+    "cli",
+    "audit"
+  ],
+  "author": {
+    "name": "Afshin Haghighatnia",
+    "email": "afshin.hagigat@gmail.com",
+    "url": "https://afshin.dev"
+  },
+  "license": "MIT",
+  "homepage": "https://afshinhaghighat.github.io/seo-migration-lab/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/afshinhaghighat/seo-migration-lab.git"
+  },
+  "bugs": {
+    "url": "https://github.com/afshinhaghighat/seo-migration-lab/issues"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "seo-migration-lab": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "fixtures",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "lab": "node dist/cli.js",
+    "smoke": "node scripts/smoke.mjs",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build && npm run smoke"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "tsup": "^9.0.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
