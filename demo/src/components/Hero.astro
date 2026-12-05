@@ -43,7 +43,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
         </g>
         <g class="tag">
           <rect x="356" y="22" width="64" height="20" rx="10" fill="var(--green)"></rect><text x="388" y="36" text-anchor="middle">PASS</text>
-          <rect x="350" y="186" width="70" height="20" rx="10" fill="var(--amber)"></rect><text x="385" y="200" text-anchor="middle">CHAIN</text>
+          <rect x="350" y="186" width="70" height="20" rx="10" fill="var(--amber)"></rect><text x="385" y="200" text-anchor="middle" class="on-amber">CHAIN</text>
           <rect x="262" y="315" width="56" height="0" fill="none"></rect>
           <rect x="250" y="292" width="80" height="20" rx="10" fill="var(--red)" transform="translate(0 0)"></rect><text x="290" y="306" text-anchor="middle">LOOP ↺</text>
         </g>
@@ -176,8 +176,11 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   }
   .tag text {
     font: 800 10.5px var(--display);
-    fill: #fff;
+    fill: var(--on-signal);
     letter-spacing: 0.08em;
+  }
+  .tag text.on-amber {
+    fill: var(--on-amber);
   }
   @media (max-width: 900px) {
     .hero-grid {
