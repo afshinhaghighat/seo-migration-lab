@@ -19,9 +19,8 @@
   --shadow: 0 1px 0 rgba(11, 31, 58, 0.06), 0 10px 30px -18px rgba(11, 31, 58, 0.35);
   --radius: 18px;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --display: 'Montserrat', 'Inter', system-ui, sans-serif;
-  --serif: 'Playfair Display', Georgia, serif;
+  --sans: 'Lato', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display: 'Lato', system-ui, -apple-system, 'Segoe UI', sans-serif;
   color-scheme: light;
 }
 
