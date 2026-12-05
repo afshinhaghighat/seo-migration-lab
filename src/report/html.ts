@@ -50,8 +50,8 @@ export function formatHtmlReport(report: Report): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SEO migration report</title>
 <style>
-:root{--bg:#f6f1e7;--card:#fffdf8;--ink:#1d2433;--muted:#6b7280;--line:#e5dccb;--red:#d6402b;--amber:#e8a317;--green:#1f8a5b;--blue:#2b59c3}
-@media (prefers-color-scheme:dark){:root{--bg:#121826;--card:#1a2234;--ink:#eef1f7;--muted:#9aa4b8;--line:#2a3550}}
+:root{--bg:#f5f7fa;--card:#ffffff;--ink:#0b1f3a;--muted:#5f6b7e;--line:#d8dee8;--red:#c81f1f;--amber:#ca8a04;--green:#137238;--blue:#1d4fd8}
+@media (prefers-color-scheme:dark){:root{--bg:#0a1628;--card:#13233d;--ink:#eef2f8;--muted:#9aa6bb;--line:#24344f}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:980px;margin:0 auto;padding:32px 16px 64px}
 h1{font-size:28px;margin:0 0 4px}.sub{color:var(--muted);margin:0 0 24px}
