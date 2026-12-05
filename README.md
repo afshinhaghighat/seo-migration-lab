@@ -16,7 +16,7 @@ in-memory fixture before anything is deployed, or against staging and production
 **[Case study →](https://afshinhaghighat.github.io/seo-migration-lab/case-study/)** ·
 [Reference](docs/reference.md)
 
-![The SEO Migration Lab demo](docs/images/hero-v1.png)
+![The SEO Migration Lab demo](docs/images/hero-v2.png)
 
 ## Why
 
@@ -43,7 +43,7 @@ SEO Migration Lab turns "we think the redirects are fine" into a repeatable chec
 
 The lab in the demo runs this same engine in your browser against a seeded outdoor-gear shop.
 
-![Routes in the lab, grouped by failure type](docs/images/lab-v1.png)
+![Routes in the lab, grouped by failure type](docs/images/lab-v2.png)
 
 ## Install
 
@@ -258,7 +258,7 @@ interface UrlResult {
 }
 ```
 
-![The request graph, with the loop highlighted](docs/images/graph-v1.png)
+![The request graph, with the loop highlighted](docs/images/graph-v2.png)
 
 ## What it checks
 

@@ -3,7 +3,7 @@
 _A seeded demo. The interactive version with live numbers is at
 [afshinhaghighat.github.io/seo-migration-lab/case-study](https://afshinhaghighat.github.io/seo-migration-lab/case-study/)._
 
-![Case study page](images/case-study-v1.png)
+![Case study page](images/case-study-v2.png)
 
 ## Constraints
 
