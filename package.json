@@ -68,12 +68,17 @@
     "demo:build": "astro build --root demo",
     "demo:preview": "astro preview --root demo",
     "e2e": "playwright test",
-    "prepublishOnly": "npm run typecheck && npm test && npm run build && npm run smoke"
+    "prepublishOnly": "npm run typecheck && npm test && npm run build && npm run smoke",
+    "changeset": "changeset",
+    "version-packages": "node scripts/version.mjs",
+    "release": "node scripts/release.mjs"
   },
   "dependencies": {
     "cheerio": "^1.2.0"
   },
   "devDependencies": {
+    "@changesets/changelog-github": "^2.0.1",
+    "@changesets/cli": "^3.1.0",
     "@playwright/test": "^1.65.2",
     "@types/node": "^26.6.11",
     "astro": "^7.4.14",
