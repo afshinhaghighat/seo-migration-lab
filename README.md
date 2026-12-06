@@ -338,6 +338,10 @@ npm run demo:build && npm run e2e   # Playwright tests against the built demo
 node scripts/screenshots.mjs        # regenerate README images (bump the -vN suffix)
 ```
 
+## Changelog and versions
+
+Every merged change is logged in [CHANGELOG.md](CHANGELOG.md), and each version is tagged with a [GitHub release](https://github.com/afshinhaghighat/seo-migration-lab/releases). Fixes are patch releases and new features are minor releases; while the version is 0.x, a breaking change is a minor release marked **Breaking:** in the changelog. Each pull request adds a changeset (`npx changeset`); see [RELEASING.md](RELEASING.md).
+
 ## License
 
 [MIT](LICENSE) © [Afshin Haghighatnia](https://afshin.dev)
