@@ -338,6 +338,10 @@ npm run demo:build && npm run e2e   # Playwright tests against the built demo
 node scripts/screenshots.mjs        # regenerate README images (bump the -vN suffix)
 ```
 
+## Credits
+
+The demo's icons come from [Lucide](https://lucide.dev) (ISC).
+
 ## License
 
 [MIT](LICENSE) © [Afshin Haghighatnia](https://afshin.dev)
