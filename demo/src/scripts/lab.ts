@@ -14,6 +14,9 @@ import {
 } from '../../../src/index';
 import { renderGraph } from './graph';
 
+/** Lucide chevron-down (ISC, https://lucide.dev), inlined because routes are rendered as strings. */
+const CHEVRON_DOWN = '<path d="m6 9 6 6 6-6" />';
+
 interface LabData {
   origin: string;
   basePages: Record<string, string>;
@@ -103,7 +106,7 @@ function card(r: UrlResult): string {
       <code class="old">${esc(show(r.url))}</code>
       <span class="lbl">${esc(r.entry.label ?? '')}</span>
       <span class="tags">${tags}</span>
-      <svg class="chev" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      <svg class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CHEVRON_DOWN}</svg>
     </button>
     ${routeLine(r)}
     <div class="route-body" hidden>
