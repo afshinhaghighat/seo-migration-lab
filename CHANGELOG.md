@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Demo: refreshed color palette and typography (navy, ranking green and drop red with Lato).
+- HTML report: cool neutral background and matching signal colors.
+
 ## 0.1.0 · 2026-12-04
 
 First release.
