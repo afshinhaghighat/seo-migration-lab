@@ -16,6 +16,8 @@ import { renderGraph } from './graph';
 
 /** Lucide chevron-down (ISC, https://lucide.dev), inlined because routes are rendered as strings. */
 const CHEVRON_DOWN = '<path d="m6 9 6 6 6-6" />';
+/** Lucide rotate-ccw (ISC), marks a redirect that loops back. */
+const ROTATE_CCW = '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" />';
 
 interface LabData {
   origin: string;
@@ -82,7 +84,7 @@ function routeLine(r: UrlResult): string {
     })
     .join('');
   const loop = r.cycle
-    ? `<li class="stop bad loopback" style="--i:${r.hops.length}"><span class="code">↺</span><span class="u">back to ${esc(show(r.cycle[0]!))}</span></li>`
+    ? `<li class="stop bad loopback" style="--i:${r.hops.length}"><span class="code" aria-label="Loop"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ROTATE_CCW}</svg></span><span class="u">back to ${esc(show(r.cycle[0]!))}</span></li>`
     : '';
   return `<ol class="track">${stops}${loop}</ol>`;
 }
