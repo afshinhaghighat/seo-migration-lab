@@ -5,13 +5,29 @@ import Lab from '../components/Lab.astro';
 import { ISSUE_TYPES, displayUrl } from '../../../src/index';
 import { manifest, scenarios } from '../lib/data';
 import { highlightTerminal } from '../lib/terminal';
+import {
+  ArrowRight,
+  CircleDashed,
+  CircleHelp,
+  Crosshair,
+  EyeOff,
+  Flag,
+  Hourglass,
+  Infinity as InfinityIcon,
+  Link,
+  Link2Off,
+  MapPinOff,
+  Repeat,
+  Unlink,
+  WifiOff,
+} from '@lucide/astro';
 
 const initial = scenarios.initial.report;
 const example = (code: string) => initial.results.find((r) => r.issues.some((i) => i.code === code));
-const icons: Record<string, string> = {
-  'redirect-loop': '↺', 'too-many-hops': '∞', 'broken-redirect': '⤳', 'missing-redirect': '∅', 'wrong-target': '⇢',
-  'canonical-mismatch': '⚑', noindex: '⊘', 'unexpected-status': '?', 'network-error': '⚡', 'redirect-chain': '⋯',
-  'temporary-redirect': '⧗', 'missing-canonical': '○', 'broken-link': '⛓',
+const icons: Record<string, typeof Repeat> = {
+  'redirect-loop': Repeat, 'too-many-hops': InfinityIcon, 'broken-redirect': Unlink, 'missing-redirect': MapPinOff, 'wrong-target': Crosshair,
+  'canonical-mismatch': Flag, noindex: EyeOff, 'unexpected-status': CircleHelp, 'network-error': WifiOff, 'redirect-chain': Link,
+  'temporary-redirect': Hourglass, 'missing-canonical': CircleDashed, 'broken-link': Link2Off,
 };
 const extraExamples: Record<string, string> = {
   'too-many-hops': 'A rule that keeps appending a segment never repeats a URL, so the lab stops at --max-hops.',
@@ -45,10 +61,11 @@ const show = (u: string) => displayUrl(u, manifest.origin);
           {
             ISSUE_TYPES.map((t) => {
               const ex = example(t.code);
+              const Icon = icons[t.code] ?? CircleHelp;
               return (
                 <article class={`check ${t.severity}`}>
                   <div class="check-top">
-                    <span class="ico" aria-hidden="true">{icons[t.code]}</span>
+                    <span class="ico" aria-hidden="true"><Icon size={20} stroke-width={2.2} /></span>
                     <span class={`pill ${t.severity === 'error' ? 'fail' : 'warn'}`}>{t.severity}</span>
                   </div>
                   <h3>{t.title}</h3>
@@ -189,7 +206,6 @@ process.exitCode = report.summary.fail ? <span class="n">1</span> : <span class=
     border-radius: 50%;
     background: var(--red-soft);
     color: var(--red);
-    font: 800 20px var(--display);
   }
   .warning .ico {
     background: var(--amber-soft);
