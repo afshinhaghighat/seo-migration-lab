@@ -4,7 +4,7 @@
 import { spawn } from 'node:child_process';
 import { chromium } from '@playwright/test';
 
-const V = 'v2';
+const V = 'v3';
 const server = spawn(process.execPath, ['scripts/serve-demo.mjs'], { stdio: 'ignore', env: { ...process.env, PORT: '4330' } });
 await new Promise((r) => setTimeout(r, 600));
 const base = 'http://localhost:4330/seo-migration-lab/';
