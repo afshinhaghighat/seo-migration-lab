@@ -1,6 +1,6 @@
 {
   "name": "@afshinhaghighat/seo-migration-lab",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Rehearse a site relaunch without losing entry paths. Follows every old URL through your redirect rules and reports chains, loops, broken redirects, wrong targets, canonical mismatches, noindex leftovers and broken links.",
   "keywords": [
     "seo",
